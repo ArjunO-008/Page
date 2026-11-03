@@ -13,7 +13,7 @@ const handleGoogleAuth = async (req, res) => {
 
         const data = await authServices.verifyGoogleIdToken(credential);
         const user = await authServices.findOrCreateUser(data.user);
-        const accessToken = await authServices.generateAccessToken(user);
+        const accessToken = authServices.generateAccessToken(user);
         return res.status(200).json(accessToken);
 
     } catch (err) {
