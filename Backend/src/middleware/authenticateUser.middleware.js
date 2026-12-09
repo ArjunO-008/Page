@@ -27,7 +27,7 @@ const authenticateUser = (req, res, next) => {
 
             },
         )
-        if (!decode || !decode.sub || decode.sub.trim() !== '' ) {
+        if (!decode || typeof decode.sub !== 'string' || decode.sub.trim() === '' ) {
             const err = new Error("Invalid Token");
             err.status = 401;
             err.success = false;
