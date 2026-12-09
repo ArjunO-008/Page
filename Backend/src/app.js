@@ -10,6 +10,7 @@ app.use(express.json());
 import authRoutes from './routes/auth.routes.js';
 
 app.use('/auth',authRoutes);
+app.use('/note',noteRoutes);
 
 
 app.use((err,req,res,next) => {
