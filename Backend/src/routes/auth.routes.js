@@ -1,6 +1,5 @@
 import { Router } from "express";
 import handleGoogleAuth from '../controllers/auth.controller.js';
-import authenticateUser from '../middleware/authenticateUser.middleware.js';
 
 const router = Router();
 
