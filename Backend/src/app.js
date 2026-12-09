@@ -12,6 +12,16 @@ import authRoutes from './routes/auth.routes.js';
 app.use('/auth',authRoutes);
 
 
+app.use((err,req,res,next) => {
+  console.error(err);
+  const status = err.status || 500;
+  const message = status === 401 ? "Unauthorized" : "Internal Server Error";
+  res.status(status).json({
+    success:false,
+    message
+  })
+});
+
 //Port Listening and DataBase Connection (Has the DB Re-Conntivity Login)
 const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
