@@ -1,8 +1,7 @@
-import Note from "../models/note.model.js";
+import {Note} from "../models/note.model.js";
 
 
 const createNote = async (req, res) => {
-
     try {
         const user = req.userId;
         const title = req.body.title;
