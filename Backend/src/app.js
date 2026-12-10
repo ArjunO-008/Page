@@ -8,6 +8,7 @@ const port = process.env.PORT || 3000;
 app.use(express.json());
 //Routings:
 import authRoutes from './routes/auth.routes.js';
+import noteRoutes from './routes/note.routes.js';
 
 app.use('/auth',authRoutes);
 app.use('/note',noteRoutes);
