@@ -1,6 +1,6 @@
 import { Note } from "../models/note.model.js";
 import createError from "../services/createError.js";
-
+import validTitle from "../services/validTitle.js";
 
 const createNote = async (req, res) => {
     try {
@@ -15,7 +15,7 @@ const createNote = async (req, res) => {
         }
 
         const cleanBody = typeof body === 'string' ? body : '';
-        const cleanTitle = typeof title === 'string' && title.trim().length > 0 ? title.trim() : 'Untitled';
+        const cleanTitle = await validTitle(user, title ?? '');
 
         const data = {
             owner: user,
@@ -37,33 +37,9 @@ const createNote = async (req, res) => {
         return res.status(err.status || 500).json({
             success: err.success ?? false,
             message: err.message || 'Internal Server Error',
-        })
-
+        });
     }
-
-
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 const getAllNotes = async () => {
 
