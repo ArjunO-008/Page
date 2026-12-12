@@ -41,7 +41,58 @@ const createNote = async (req, res) => {
     }
 };
 
-const getAllNotes = async () => {
+const getAllNotes = async (req, res) => {
+
+    try {
+        const user = req.userId;
+
+        const rawPage = req.query.page ?? 1;
+        const rawLimit = req.query.limit ?? 20;
+
+        const page = Number(rawPage);
+        const limit = Number(rawLimit);
+
+        if (!Number.isInteger(page) || page < 1) {
+            throw createError(400, 'Bad Request: page must be a positive integer');
+        }
+
+        if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+            throw createError(400, `Bad Request: limit must be an integer between 1 and ${MAX_LIMIT}`);
+        }
+
+        const skip = (page - 1) * limit;
+        const results = await Note.find({ owner: user })
+            .sort({ updatedAt: -1, _id: -1 })
+            .skip(skip)
+            .limit(limit + 1)
+            .lean();
+
+        const hasNextPage = results.length > limit;
+        const notes = hasNextPage ? results.slice(0, limit) : results;
+
+        return res.status(200).json({
+            success: true,
+            notes,
+            pagination: {
+                page,
+                limit,
+                count: notes.length,
+                hasNextPage,
+                hasPrevPage: page > 1,
+            },
+        });
+
+
+    } catch (err) {
+        if (!err.status || err.status >= 500) {
+            console.error('Internal Server Error:', err);
+        }
+        return res.status(err.status || 500).json({
+            success: err.success ?? false,
+            message: err.message || 'Internal Server Error',
+        });
+
+    }
 
 };
 const getNote = async () => {
