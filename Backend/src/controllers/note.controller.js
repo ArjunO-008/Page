@@ -62,6 +62,7 @@ const getAllNotes = async (req, res) => {
 
         const skip = (page - 1) * limit;
         const results = await Note.find({ owner: user })
+            .select('-body')
             .sort({ updatedAt: -1, _id: -1 })
             .skip(skip)
             .limit(limit + 1)
