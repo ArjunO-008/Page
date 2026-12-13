@@ -96,9 +96,40 @@ const getAllNotes = async (req, res) => {
     }
 
 };
-const getNote = async () => {
 
+const getNote = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const userId = req.userId;
+
+        if (!userId) {
+            throw createError(401, 'Unauthorized: User not authenticated');
+        }
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            throw createError(400, 'Invalid note ID format');
+        }
+
+        const note = await Note.findOne({ _id: id, owner: userId });
+
+        if (!note) {
+            throw createError(404, 'Note not found');
+        }
+
+        return res.status(200).json(note);
+    } catch (err) {
+        if (!err.status || err.status >= 500) {
+            console.error('Internal Server Error:', err);
+        }
+        return res.status(err.status || 500).json({
+            success: err.success ?? false,
+            message: err.message || 'Internal Server Error',
+        });
+
+    }
 };
+
+
 const updateNote = async () => {
 
 };
