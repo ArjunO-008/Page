@@ -129,10 +129,88 @@ const getNote = async (req, res) => {
     }
 };
 
+const updateNote = async (req, res) => {
 
-const updateNote = async () => {
+    try {
 
+        const { id } = req.params;
+        const userId = req.userId;
+
+        if (!userId) {
+            throw createError(401, "Unauthorized");
+        }
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            throw createError(400, 'Invalid note ID format');
+        }
+
+        if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
+            throw createError(400, "Invalid request body");
+        }
+
+        const { title, body } = req.body;
+        const setFields = {};
+
+        if (title !== undefined) {
+            if (typeof title !== "string" || title.trim().length === 0) {
+                throw createError(400, "Title must be a non-empty string");
+            }
+            setFields.title = title.trim();
+        }
+
+        if (body !== undefined) {
+            if (typeof body !== "string") {
+                throw createError(400, "Body must be a string");
+            }
+            setFields.body = body;
+        }
+
+        if (Object.keys(setFields).length === 0) {
+            throw createError(400, "At least one supported field (title or body) must be provided");
+        }
+
+        const existingNote = await Note.findOne({ _id: id, owner: userId });
+        if (!existingNote) {
+            throw createError(404, "Note not found");
+        }
+
+        if (setFields.title !== undefined && setFields.title !== existingNote.title) {
+            setFields.title = await validTitle(userId,setFields.title,id);
+        }
+
+        const updatedNote = await Note.findOneAndUpdate(
+            { _id: id, owner: userId },
+            {
+                $set: setFields,
+                $inc: { revision: 1 },
+            },
+            {
+                new: true,
+                runValidators: true,
+            }
+        );
+
+        if (!updatedNote) {
+            throw createError(404, "Note not found");
+        }
+
+        return res.status(200).json({
+            success: true,
+            note: updatedNote,
+        });
+
+    } catch (err) {
+        if (!err.status || err.status >= 500) {
+            console.error("Error updating note:", err);
+        }
+        return res.status(err.status || 500).json({
+            success: false,
+            message: err.status && err.status < 500 ? err.message : "Internal Server Error",
+        });
+    }
 };
+
+
 const deleteNote = async () => {
 
 };

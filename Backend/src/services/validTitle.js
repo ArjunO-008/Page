@@ -1,7 +1,7 @@
 import createError from "./createError.js";
 import { Note } from "../models/note.model.js";
 
-const validTitle = async (userID, title) => {
+const validTitle = async (userID, title, excludeNoteId = null) => {
     if (!userID || typeof title !== 'string') {
         throw createError(400, 'Invalid user ID or title');
     }
@@ -9,13 +9,19 @@ const validTitle = async (userID, title) => {
     const trimmed = title.trim();
     const baseTitle = trimmed !== '' ? trimmed : 'Untitled';
 
-    const notes = await Note.find({
+    const query = {
         owner: userID,
         title: {
             $gte: baseTitle,
             $lt: `${baseTitle}\uffff`,
         },
-    })
+    };
+
+    if (excludeNoteId) {
+        query._id = { $ne: excludeNoteId };
+    }
+
+    const notes = await Note.find(query)
         .collation({ locale: 'simple' })
         .select('title -_id')
         .lean();
