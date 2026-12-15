@@ -1,6 +1,7 @@
 import { Note } from "../models/note.model.js";
 import createError from "../services/createError.js";
 import validTitle from "../services/validTitle.js";
+import mongoose from 'mongoose';
 
 const createNote = async (req, res) => {
     try {
@@ -175,7 +176,7 @@ const updateNote = async (req, res) => {
         }
 
         if (setFields.title !== undefined && setFields.title !== existingNote.title) {
-            setFields.title = await validTitle(userId,setFields.title,id);
+            setFields.title = await validTitle(userId, setFields.title, id);
         }
 
         const updatedNote = await Note.findOneAndUpdate(
@@ -210,8 +211,45 @@ const updateNote = async (req, res) => {
     }
 };
 
+const deleteNote = async (req, res) => {
+    try {
 
-const deleteNote = async () => {
+        const { id } = req.params;
+        const userId = req.userId;
+
+        if (!userId) {
+            throw createError(401, 'Unauthorized');
+        }
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            throw createError(400, 'Invalid note ID');
+        }
+
+        const deletedNote = await Note.findOneAndDelete({
+            _id: id,
+            owner: userId,
+        });
+
+        if (!deletedNote) {
+            throw createError(404, 'Note not found');
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: 'Note deleted successfully',
+            deletedNoteId: deletedNote._id,
+        });
+    } catch (err) {
+        if (!err.status || err.status >= 500) {
+            console.error('deleteNote error:', err);
+        }
+
+        return res.status(err.status || 500).json({
+            success: false,
+            message: err.message || 'Internal Server Error',
+        });
+
+    }
 
 };
 
