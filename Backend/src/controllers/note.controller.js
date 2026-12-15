@@ -186,7 +186,7 @@ const updateNote = async (req, res) => {
                 $inc: { revision: 1 },
             },
             {
-                new: true,
+                returnDocument: 'after',
                 runValidators: true,
             }
         );
