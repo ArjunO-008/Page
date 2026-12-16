@@ -1,7 +1,7 @@
-const createError = (status,message) =>{
+const createError = (status,message,type) =>{
     const err = new Error(message);
     err.status = status;
-    err.success = false;
+    err.type = type; 
     return err;
 }
 export default createError;

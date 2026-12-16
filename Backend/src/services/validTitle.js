@@ -1,4 +1,4 @@
-import createError from "./createError.js";
+import createError from "../utils/createError.js";
 import { Note } from "../models/note.model.js";
 
 const validTitle = async (userID, title, excludeNoteId = null) => {
