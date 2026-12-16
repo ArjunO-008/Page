@@ -161,7 +161,7 @@ const updateNote = async (req, res) => {
 
         if (body !== undefined) {
             if (typeof body !== "string") {
-                throw createError(400, "Body must be a string");
+                throw createError(400, "Body must be a string",);
             }
             setFields.body = body;
         }
