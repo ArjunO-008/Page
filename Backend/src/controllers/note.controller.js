@@ -3,6 +3,8 @@ import createError from "../utils/createError.js";
 import validTitle from "../services/validTitle.js";
 import mongoose from 'mongoose';
 
+const MAX_LIMIT = 20;
+
 const createNote = async (req, res) => {
     try {
         const user = req.userId;
