@@ -1,5 +1,6 @@
 import { Note } from "../models/note.model.js";
 import createError from "../utils/createError.js";
+import ControllerError from "../utils/ErrorResponse.js";
 import validTitle from "../services/validTitle.js";
 import mongoose from 'mongoose';
 
@@ -11,10 +12,10 @@ const createNote = async (req, res) => {
         const { title, body } = req.body ?? {};
 
         if (title !== undefined && title !== null && typeof title !== 'string') {
-            throw createError(400, 'Bad Request: Title must be a string');
+            throw createError(400, 'Title must be a string');
         }
         if (body !== undefined && body !== null && typeof body !== 'string') {
-            throw createError(400, 'Bad Request: Body must be a string');
+            throw createError(400, 'Body must be a string');
         }
 
         const cleanBody = typeof body === 'string' ? body : '';
@@ -30,17 +31,8 @@ const createNote = async (req, res) => {
         return res.status(201).json(created);
 
     } catch (err) {
-        if (err.name === 'MongooseServerSelectionError' || err.name === 'MongoNetworkError') {
-            err.status = 503;
-            err.message = 'Service Unavailable: Database connection lost';
-        }
-        if (!err.status || err.status >= 500) {
-            console.error('Internal Server Error:', err);
-        }
-        return res.status(err.status || 500).json({
-            success: err.success ?? false,
-            message: err.message || 'Internal Server Error',
-        });
+        const { status, response } = ControllerError(err);
+        return res.status(status).json(response);
     }
 };
 
@@ -56,11 +48,11 @@ const getAllNotes = async (req, res) => {
         const limit = Number(rawLimit);
 
         if (!Number.isInteger(page) || page < 1) {
-            throw createError(400, 'Bad Request: page must be a positive integer');
+            throw createError(400, 'Page must be a positive integer');
         }
 
         if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
-            throw createError(400, `Bad Request: limit must be an integer between 1 and ${MAX_LIMIT}`);
+            throw createError(400, `Limit must be an integer between 1 and ${MAX_LIMIT}`);
         }
 
         const skip = (page - 1) * limit;
@@ -88,14 +80,8 @@ const getAllNotes = async (req, res) => {
 
 
     } catch (err) {
-        if (!err.status || err.status >= 500) {
-            console.error('Internal Server Error:', err);
-        }
-        return res.status(err.status || 500).json({
-            success: err.success ?? false,
-            message: err.message || 'Internal Server Error',
-        });
-
+        const { status, response } = ControllerError(err);
+        return res.status(status).json(response);
     }
 
 };
@@ -106,7 +92,7 @@ const getNote = async (req, res) => {
         const userId = req.userId;
 
         if (!userId) {
-            throw createError(401, 'Unauthorized: User not authenticated');
+            throw createError(401, 'User not authenticated');
         }
 
         if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -121,13 +107,8 @@ const getNote = async (req, res) => {
 
         return res.status(200).json(note);
     } catch (err) {
-        if (!err.status || err.status >= 500) {
-            console.error('Internal Server Error:', err);
-        }
-        return res.status(err.status || 500).json({
-            success: err.success ?? false,
-            message: err.message || 'Internal Server Error',
-        });
+        const { status, response } = ControllerError(err);
+        return res.status(status).json(response);
 
     }
 };
@@ -203,13 +184,8 @@ const updateNote = async (req, res) => {
         });
 
     } catch (err) {
-        if (!err.status || err.status >= 500) {
-            console.error("Error updating note:", err);
-        }
-        return res.status(err.status || 500).json({
-            success: false,
-            message: err.status && err.status < 500 ? err.message : "Internal Server Error",
-        });
+        const { status, response } = ControllerError(err);
+        return res.status(status).json(response);
     }
 };
 
@@ -242,15 +218,8 @@ const deleteNote = async (req, res) => {
             deletedNoteId: deletedNote._id,
         });
     } catch (err) {
-        if (!err.status || err.status >= 500) {
-            console.error('deleteNote error:', err);
-        }
-
-        return res.status(err.status || 500).json({
-            success: false,
-            message: err.message || 'Internal Server Error',
-        });
-
+        const { status, response } = ControllerError(err);
+        return res.status(status).json(response);
     }
 
 };
